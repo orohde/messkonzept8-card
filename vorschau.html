@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messkonzept-8-Karte – Vorschau</title>
+<style>
+  :root {
+    --primary-text-color: #e1e1e1;
+    --secondary-text-color: #9b9b9b;
+    --card-background-color: #1c1c1c;
+    --secondary-background-color: #282828;
+    --divider-color: rgba(255, 255, 255, 0.14);
+    --primary-color: #03a9f4;
+  }
+  body { margin: 0; padding: 24px; background: #111; color: var(--primary-text-color); font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1 { font-size: 1.15rem; font-weight: 500; margin: 0 0 4px; }
+  p.note { color: var(--secondary-text-color); margin: 0 0 18px; font-size: 0.9rem; max-width: 60em; }
+  .layout { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .card { width: 520px; max-width: 100%; }
+  .card.wide { width: 760px; }
+  .panel { width: 300px; background: #1c1c1c; border: 1px solid #2a2a2a; border-radius: 12px; padding: 14px 16px; }
+  .panel h2 { font-size: 0.95rem; font-weight: 500; margin: 0 0 10px; }
+  .scenes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  button { font: inherit; font-size: 0.82rem; cursor: pointer; padding: 6px 10px; border-radius: 8px; border: 1px solid #3a3a3a; background: #262626; color: var(--primary-text-color); }
+  button:hover { border-color: var(--primary-color); }
+  label { display: grid; grid-template-columns: 96px 1fr 62px; align-items: center; gap: 8px; font-size: 0.82rem; margin: 6px 0; color: var(--secondary-text-color); }
+  label output { text-align: right; color: var(--primary-text-color); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; }
+</style>
+</head>
+<body>
+<h1>Messkonzept-8-Karte – Vorschau mit Beispielwerten</h1>
+<p class="note">Die Seite ersetzt Home Assistant nur für die Optik: Die Werte kommen von den Reglern, die Symbole sind hier vereinfacht gezeichnet. In Home Assistant erscheinen die gewohnten Symbole, und ein Tipp auf ein Element öffnet dessen Verlauf.</p>
+
+<div class="layout">
+  <div class="card"><messkonzept8-card id="card1"></messkonzept8-card></div>
+  <div class="panel">
+    <h2>Beispiele</h2>
+    <div class="scenes" id="scenes"></div>
+    <h2>Regler</h2>
+    <div id="sliders"></div>
+  </div>
+  <div class="card wide" style="width:1300px"><messkonzept8-card id="card2"></messkonzept8-card></div>
+</div>
+
+<script>
+  /* Platzhalter für die Bausteine, die sonst Home Assistant liefert */
+  customElements.define("ha-card", class extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: "open" }).innerHTML =
+        "<style>:host{display:block;background:var(--card-background-color);border:1px solid #2a2a2a;border-radius:12px}</style><slot></slot>";
+    }
+  });
+
+  const ICONS = {
+    "transmission-tower": '<path d="M12 2 7 22M12 2l5 20M5 8h14M7.6 13h8.8M8.6 17.5h6.8M5 8l2-3h10l2 3"/>',
+    "solar-power": '<path d="M4.5 11h15l2 9h-19zM9 11l-1 9M15 11l1 9M3.3 15.5h17.4M12 3v3M6.5 4.5 8 6.6M17.5 4.5 16 6.6"/>',
+    battery: '<path d="M8 5.5h8V21H8zM10 3h4v2.5h-4z"/><path d="M10 12h4v7h-4z" fill="currentColor"/>',
+    home: '<path d="m3 11.5 9-8 9 8M5.5 9.5V20h13V9.5M10 20v-6h4v6"/>',
+    "heat-pump": '<path d="M3 5h18v14H3zM16 9h3M16 12h3M16 15h3"/><circle cx="9.5" cy="12" r="4"/><path d="M9.5 8v8M5.5 12h8"/>',
+    "ev-station": '<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M4 21h12M15 11h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V9l-3-3M11 7.5 8 12.5h4l-3 5"/>',
+    "car-electric": '<path d="m4 13 2-6h12l2 6v6h-3v-2H7v2H4zM4 13h16M7.5 15.5h.5M16 15.5h.5"/>',
+    "power-plug": '<path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/>',
+  };
+  customElements.define("ha-icon", class extends HTMLElement {
+    static get observedAttributes() { return ["icon"]; }
+    connectedCallback() { this._draw(); }
+    attributeChangedCallback() { this._draw(); }
+    _draw() {
+      let name = (this.getAttribute("icon") || "").replace("mdi:", "");
+      if (name.startsWith("battery")) name = "battery";
+      const body = ICONS[name] || ICONS["power-plug"];
+      this.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+        style="width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px);display:block">${body}</svg>`;
+    }
+  });
+</script>
+<script src="messkonzept8-card.js"></script>
+<script>
+  /* Gleiche Sensoren und Vorzeichen wie im echten Dashboard */
+  const EN = new URLSearchParams(location.search).get("lang") === "en";
+  const CONFIG = {
+    type: "custom:messkonzept8-card",
+    z1: { entity: "sensor.netzleistung_z1", caption: EN ? "Supplier A" : "Lieferant A" },
+    grid: { import_today: "sensor.netzbezug_heute", export_today: "sensor.pv_einspeisung" },
+    z2: { entity: "sensor.powersensor_power_export_total", invert: true, caption: EN ? "Supplier B" : "Lieferant B" },
+    heat_pump: { entity: "sensor.warmepumpe_leistung" },
+    pv: { entity: "sensor.inverter_power_dc_total" },
+    battery: { entity: "sensor.power_battery_charge_discharge", invert: true, soc: "sensor.energy_battery_charge_level" },
+    consumers: [
+      { entity: "sensor.ebox_leistung", name: EN ? "Car" : "E-Auto", icon: "mdi:car-electric" },
+      { entity: "sensor.power_wallbox_connector_1_charging", name: "Wallbox 2", icon: "mdi:ev-station" },
+    ],
+  };
+
+  const FIELDS = [
+    ["pv", "PV", 0, 18000, 100],
+    ["bat", "Batterie", -6600, 6600, 100],
+    ["soc", "Ladestand", 0, 100, 1],
+    ["wp", "Wärmepumpe", 0, 9000, 50],
+    ["home", "Haushalt", 0, 6000, 50],
+    ["ebox", "E-Auto", 0, 11000, 100],
+    ["enpal", "Wallbox 2", 0, 11000, 100],
+  ];
+
+  const SCENES = {
+    "Winterabend, Auto lädt": { pv: 1100, bat: 0, soc: 11, wp: 4400, home: 1100, ebox: 10600, enpal: 0 },
+    "Sommermittag": { pv: 14200, bat: -3000, soc: 64, wp: 600, home: 700, ebox: 0, enpal: 4200 },
+    "PV heizt mit": { pv: 3500, bat: 0, soc: 100, wp: 2600, home: 500, ebox: 0, enpal: 0 },
+    "Abend aus der Batterie": { pv: 0, bat: 900, soc: 58, wp: 1800, home: 900, ebox: 0, enpal: 0 },
+    "Nacht, alles ruht": { pv: 0, bat: 0, soc: 20, wp: 90, home: 240, ebox: 0, enpal: 0 },
+  };
+
+  const values = { ...SCENES["Winterabend, Auto lädt"] };
+  const cards = [document.getElementById("card1"), document.getElementById("card2")];
+  cards.forEach((card) => card.setConfig(CONFIG));
+
+  function state(value, unit) {
+    return { state: String(value), attributes: { unit_of_measurement: unit } };
+  }
+
+  function push() {
+    const v = values;
+    /* bat > 0 = Entladen; Z2 = was der Haushalt aus Richtung Netz zieht */
+    const z2 = v.home + v.ebox + v.enpal - v.pv - v.bat;
+    const z1 = z2 + v.wp;
+    const hass = {
+      locale: { language: EN ? "en" : "de" },
+      states: {
+        "sensor.netzleistung_z1": state(z1, "W"),
+        "sensor.powersensor_power_export_total": state(-z2, "W"),
+        "sensor.warmepumpe_leistung": state(v.wp, "W"),
+        "sensor.inverter_power_dc_total": state(v.pv, "W"),
+        "sensor.power_battery_charge_discharge": state(-v.bat, "W"),
+        "sensor.energy_battery_charge_level": state(v.soc, "%"),
+        "sensor.ebox_leistung": state(v.ebox, "W"),
+        "sensor.power_wallbox_connector_1_charging": state(v.enpal, "W"),
+        "sensor.netzbezug_heute": state(52.1117, "kWh"),
+        "sensor.pv_einspeisung": state(3.4, "kWh"),
+      },
+    };
+    cards.forEach((card) => (card.hass = hass));
+    window.__hass = hass;
+  }
+
+  const sliders = document.getElementById("sliders");
+  const inputs = {};
+  FIELDS.forEach(([key, name, min, max, step]) => {
+    const label = document.createElement("label");
+    label.innerHTML = `<span>${name}</span><input type="range" min="${min}" max="${max}" step="${step}"><output></output>`;
+    const input = label.querySelector("input");
+    const out = label.querySelector("output");
+    inputs[key] = { input, out };
+    input.addEventListener("input", () => {
+      values[key] = Number(input.value);
+      out.textContent = key === "soc" ? values[key] + " %" : values[key] + " W";
+      push();
+    });
+    sliders.appendChild(label);
+  });
+
+  function show(scene) {
+    Object.assign(values, scene);
+    FIELDS.forEach(([key]) => {
+      inputs[key].input.value = values[key];
+      inputs[key].out.textContent = key === "soc" ? values[key] + " %" : values[key] + " W";
+    });
+    push();
+  }
+
+  const scenes = document.getElementById("scenes");
+  Object.entries(SCENES).forEach(([name, scene]) => {
+    const button = document.createElement("button");
+    button.textContent = name;
+    button.addEventListener("click", () => show(scene));
+    scenes.appendChild(button);
+  });
+
+  window.__show = (name) => show(SCENES[name]);
+  /* ?bild=<Beispiel> zeigt nur die breite Karte, für Bildschirmfotos */
+  const BILD = new URLSearchParams(location.search).get("bild");
+  if (BILD) {
+    document.querySelectorAll("h1, p.note, .panel, .card:not(.wide)").forEach((el) => el.remove());
+    document.body.style.padding = "16px";
+    document.querySelector(".card.wide").style.width = "100%";
+  }
+  show(SCENES[BILD] || SCENES["Winterabend, Auto lädt"]);
+</script>
+</body>
+</html>
