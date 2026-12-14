@@ -47,9 +47,11 @@ Ordinary power-flow cards know one grid meter only. With a cascade you end up wi
 
 [![Open in Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=orohde&repository=messkonzept8-card&category=plugin)
 
+The card is in the default catalog.
+
 1. Open **Settings → Marketplace** (older versions: HACS).
-2. Choose **Add from link** (HACS: *Custom repositories*) and enter `orohde/messkonzept8-card`, type *Dashboard*.
-3. Install **Messkonzept 8 Card** and reload the browser.
+2. Search for **Messkonzept 8 Card** and install it – or use the button above.
+3. Reload the browser.
 
 ### By hand
 

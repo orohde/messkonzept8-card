@@ -13,7 +13,7 @@
  * License: MIT
  */
 
-const VERSION = "2026.12.08";
+const VERSION = "2026.12.09";
 
 const W = 620;
 const H = 440;

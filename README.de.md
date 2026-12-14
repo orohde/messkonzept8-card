@@ -47,9 +47,11 @@ Gewöhnliche Leistungsfluss-Karten kennen nur einen Netzzähler. Bei einer Kaska
 
 [![Im Marketplace öffnen](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=orohde&repository=messkonzept8-card&category=plugin)
 
+Die Karte steht im Standardkatalog.
+
 1. **Einstellungen → Marketplace** öffnen (ältere Versionen: HACS).
-2. Das Hinzufügen per Link wählen („Add from link“, in HACS: *Benutzerdefinierte Repositories*) und `orohde/messkonzept8-card` eintragen, Typ *Dashboard*.
-3. **Messkonzept 8 Card** installieren und den Browser neu laden.
+2. Nach **Messkonzept 8 Card** suchen und installieren – oder den Knopf oben nehmen.
+3. Den Browser neu laden.
 
 ### Von Hand
 
