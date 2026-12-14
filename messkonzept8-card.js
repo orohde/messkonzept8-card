@@ -13,7 +13,7 @@
  * License: MIT
  */
 
-const VERSION = "2026.12.07";
+const VERSION = "2026.12.08";
 
 const W = 620;
 const H = 440;
@@ -184,6 +184,9 @@ function blend(parts) {
   return "#" + acc.map((v) => Math.round(v / sum).toString(16).padStart(2, "0")).join("");
 }
 
+const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+const isHex = (v) => typeof v === "string" && HEX.test(v);
+
 function merge(config, lang) {
   const tx = I18N[lang] || I18N.en;
   const c = { ...DEFAULTS, ...config };
@@ -196,7 +199,18 @@ function merge(config, lang) {
   if (!c.zones.a) c.zones.a = tx.heat_pump;
   if (!c.zones.b) c.zones.b = tx.home;
   c.tx = tx;
-  c.consumers = (config.consumers || []).filter((x) => x && typeof x === "object");
+  /* Farben landen in style-Attributen: nur Hex-Werte zulassen, sonst Standard */
+  for (const key of Object.keys(c.colors)) {
+    if (!isHex(c.colors[key])) c.colors[key] = DEFAULTS.colors[key];
+    if (c.colors[key] === undefined) delete c.colors[key];
+  }
+  c.consumers = (config.consumers || [])
+    .filter((x) => x && typeof x === "object")
+    .map((x) => {
+      const k = { ...x };
+      if (!isHex(k.color)) delete k.color;
+      return k;
+    });
   for (const key of ["kilo_threshold", "max_power", "min_power"]) {
     const n = Number(c[key]);
     c[key] = Number.isFinite(n) && n >= 0 ? n : DEFAULTS[key];
